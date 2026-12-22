@@ -797,7 +797,21 @@ public class DataSeeder implements CommandLineRunner {
         };
 
         for (Article article : articles) {
-            articleRepository.save(article);
+            Article existing = articleRepository.findBySlug(article.getSlug()).orElse(null);
+            if (existing != null) {
+                existing.setTitle(article.getTitle());
+                existing.setSubtitle(article.getSubtitle());
+                existing.setCategory(article.getCategory());
+                existing.setAuthor(article.getAuthor());
+                existing.setPublishDate(article.getPublishDate());
+                existing.setReadingTime(article.getReadingTime());
+                existing.setSummary(article.getSummary());
+                existing.setHeroImage(article.getHeroImage());
+                existing.setContentJson(article.getContentJson());
+                articleRepository.save(existing);
+            } else {
+                articleRepository.save(article);
+            }
         }
     }
 

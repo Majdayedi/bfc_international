@@ -16,7 +16,7 @@ public class ContactServiceOption {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, name = "`value`")
     private String value;
 
     @Column(nullable = false)

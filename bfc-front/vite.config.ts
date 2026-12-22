@@ -13,6 +13,66 @@ export default defineConfig(({ mode }) => {
             target: 'http://localhost:8085',
             changeOrigin: true,
           },
+          '/articles': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/services': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/course': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/who-we-are': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/representatives': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/enroll': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/standard-training': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/bfc-academy': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/login': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/admin': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/compliance-composer': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/article-builder': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/project-builder': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/sitemap.xml': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
+          '/robots.txt': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
         },
       },
       plugins: [react()],
