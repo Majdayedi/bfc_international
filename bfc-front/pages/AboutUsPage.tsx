@@ -8,7 +8,7 @@ import { useT, useLanguage, localizedField } from '../src/i18n';
 import aboutHero from '../src/assets/about_us1.png';
 import bfcLogo from '../src/assets/bfc.png';
 import reandaLogo from '../src/assets/reanda.png';
-import nadiaImg from '../src/assets/nadia.png';
+import nadiaImg from '../src/assets/team/nadia.jpeg';
 import jobImg from '../src/assets/job.jpg';
 import contactImg from '../src/assets/contact.jpg';
 import abderrahman from '../src/assets/abderrahman.png';

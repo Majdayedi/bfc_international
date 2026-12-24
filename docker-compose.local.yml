@@ -27,6 +27,8 @@ services:
       - FRONTEND_PAGE_URL=http://frontend/index.html
       - APP_SITE_BASE_URL=http://localhost:8080
       - APP_SITEMAP_BASE_URL=http://localhost:8080
+      - APP_JWT_SECRET=dev-only-insecure-secret-change-me-at-least-256-bits-long!!
+      - APP_ADMIN_PASSWORD=devadminpassword1234567890
     volumes:
       - ./bfc-front/dist:/app/frontend/dist:ro
 

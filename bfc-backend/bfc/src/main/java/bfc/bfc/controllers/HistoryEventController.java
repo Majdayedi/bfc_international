@@ -11,7 +11,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/history-events")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class HistoryEventController {
 
     private final HistoryEventRepository repository;

@@ -11,7 +11,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/representatives")
-@CrossOrigin(origins = "*") // Adjust based on your security config
 public class RepresentativeController {
 
     @Autowired
@@ -20,6 +19,13 @@ public class RepresentativeController {
     @GetMapping
     public List<Representative> getAllRepresentatives() {
         return representativeRepository.findAll();
+    }
+
+    @GetMapping("/by-country/{country}")
+    public ResponseEntity<Representative> getRepresentativeByCountry(@PathVariable String country) {
+        return representativeRepository.findByCountry(country)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{idOrSlug}")

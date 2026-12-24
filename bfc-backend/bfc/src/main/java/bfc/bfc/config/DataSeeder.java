@@ -75,6 +75,12 @@ public class DataSeeder implements CommandLineRunner {
     @Value("${app.seed.enabled:true}")
     private boolean seedEnabled;
 
+    @Value("${app.admin.email:admin@bfc.com}")
+    private String adminEmail;
+
+    @Value("${app.admin.password}")
+    private String adminPassword;
+
     public DataSeeder(UserRepository userRepository,
                       TeamMemberRepository teamMemberRepository, 
                       ArticleRepository articleRepository,
@@ -108,17 +114,21 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
 
-        // Seed default admin user — only when there is no user at all, so a
-        // renamed admin email never resurrects a default admin with a known password
+        // Seed initial admin user — only when there is no user at all. The
+        // password comes from the APP_ADMIN_PASSWORD env var (no default);
+        // startup fails if it is missing.
         if (userRepository.count() == 0) {
+            if (adminPassword == null || adminPassword.isBlank()) {
+                throw new IllegalStateException("APP_ADMIN_PASSWORD is required to seed the initial admin user");
+            }
             User admin = User.builder()
                     .name("Admin")
-                    .email("admin@bfc.com")
-                    .password(passwordEncoder.encode("admin123"))
+                    .email(adminEmail)
+                    .password(passwordEncoder.encode(adminPassword))
                     .build();
 
             userRepository.save(admin);
-            log.info("Default admin user seeded (admin@bfc.com / admin123)");
+            log.info("Initial admin user seeded ({})", adminEmail);
         } else {
             log.info("Admin user already exists, skipping seed");
         }

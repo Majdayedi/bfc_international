@@ -11,7 +11,7 @@ import guinee from '../src/assets/representatives/guinee.png';
 import tunisia from '../src/assets/representatives/tunisia.png';
 import mauritania from '../src/assets/representatives/mauritania.png';
 import { API_URL } from '../utils/constants';
-
+import telephone from '../src/telephone.png';
 // Returns the CDN flag URL for a given country name
 const getCountryFlagCdnUrl = (countryName: string | null | undefined): string => {
   if (!countryName) return '';
@@ -360,7 +360,9 @@ export const RepresentativeDetail: React.FC = () => {
                     )}
                     {data.manager.phone && (
                       <a href={`tel:${data.manager.phone}`} className="rd-contact-link">
-                        <span className="rd-icon">📞</span> {data.manager.phone}
+                        <span className="rd-icon">
+                          <img src={telephone} alt="" width={16} height={16} />
+                        </span>{' '} {data.manager.phone}
                       </a>
                     )}
                   </div>

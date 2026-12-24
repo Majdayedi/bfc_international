@@ -53,8 +53,8 @@ public class UserService {
 
         String newPassword = request.getNewPassword();
         if (newPassword != null && !newPassword.trim().isEmpty()) {
-            if (newPassword.length() < 6) {
-                throw new IllegalArgumentException("New password must be at least 6 characters");
+            if (newPassword.length() < 15) {
+                throw new IllegalArgumentException("New password must be at least 15 characters");
             }
             user.setPassword(passwordEncoder.encode(newPassword));
         }

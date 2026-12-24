@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/courses")
-@CrossOrigin(origins = "*") // Adjust based on your security setup
 public class CourseController {
 
     @Autowired

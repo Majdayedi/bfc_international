@@ -458,7 +458,7 @@ export const AdminDashboard: React.FC = () => {
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<{ isOpen: boolean; title: string; message: string; isAlert: boolean; onConfirm: () => void }>({ isOpen: false, title: '', message: '', isAlert: false, onConfirm: () => {} });
 
-  const token = localStorage.getItem('bfc_token');
+  const token = 'cookie';
 
   const [isCredsOpen, setIsCredsOpen] = useState(false);
   const [credsSaving, setCredsSaving] = useState(false);
@@ -468,9 +468,12 @@ export const AdminDashboard: React.FC = () => {
     name: '', email: '', currentPassword: '', newPassword: '', confirmPassword: ''
   });
 
-  const openCredentials = () => {
+  const openCredentials = async () => {
     let user: { name?: string; email?: string } = {};
-    try { user = JSON.parse(localStorage.getItem('bfc_user') || '{}'); } catch { user = {}; }
+    try {
+      const res = await fetch(`${API_URL}/api/auth/me`, { credentials: 'include' });
+      if (res.ok) user = await res.json();
+    } catch { user = {}; }
     setCredsForm({
       name: user.name || '',
       email: user.email || '',
@@ -492,8 +495,8 @@ export const AdminDashboard: React.FC = () => {
       setCredsError('New password and confirmation do not match');
       return;
     }
-    if (credsForm.newPassword && credsForm.newPassword.length < 6) {
-      setCredsError('New password must be at least 6 characters');
+    if (credsForm.newPassword && credsForm.newPassword.length < 15) {
+      setCredsError('New password must be at least 15 characters');
       return;
     }
 
@@ -501,7 +504,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(`${API_URL}/api/users/me`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({
           name: credsForm.name,
           email: credsForm.email,
@@ -518,8 +521,7 @@ export const AdminDashboard: React.FC = () => {
         setCredsError(data.message || 'Could not update credentials');
         return;
       }
-      localStorage.setItem('bfc_token', data.token);
-      localStorage.setItem('bfc_user', JSON.stringify({ name: data.name, email: data.email }));
+      // cookie is set by the server; nothing to store locally
       setCredsSuccess('Credentials updated successfully');
       setTimeout(() => {
         setIsCredsOpen(false);
@@ -534,20 +536,17 @@ export const AdminDashboard: React.FC = () => {
   };
 
   const handleSessionExpired = () => {
-    localStorage.removeItem('bfc_token');
-    localStorage.removeItem('bfc_user');
     navigate('/login', { replace: true });
   };
 
   const fetchMembers = async () => {
     try {
       const res = await fetch(`${API_URL}/api/team-members`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        credentials: 'include'
       });
       if (res.ok) {
         setTeamMembers(await res.json());
       } else if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem('bfc_token');
         navigate('/login', { replace: true });
       }
     } catch (err) {
@@ -591,7 +590,7 @@ export const AdminDashboard: React.FC = () => {
   const fetchProjects = async () => {
     try {
       const res = await fetch(`${API_URL}/api/projects`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        credentials: 'include'
       });
       if (res.ok) setProjects(await res.json());
     } catch (err) {
@@ -610,7 +609,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/articles/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) await fetchArticles();
         } catch (err) {
@@ -631,7 +630,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/projects/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) await fetchProjects();
         } catch (err) {
@@ -649,7 +648,7 @@ export const AdminDashboard: React.FC = () => {
 
       const res = await fetch(`${API_URL}/api/articles/${art.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({ ...art, contentJson: updatedContentJson })
       });
       if (res.ok) await fetchArticles();
@@ -680,7 +679,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(`${API_URL}/api/articles/${art.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({ ...art, topArticle: !isTopArticle })
       });
       if (res.ok) await fetchArticles();
@@ -697,7 +696,7 @@ export const AdminDashboard: React.FC = () => {
 
       const res = await fetch(`${API_URL}/api/projects/${proj.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({ ...proj, contentJson: updatedContentJson })
       });
       if (res.ok) await fetchProjects();
@@ -740,10 +739,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(`${API_URL}/api/team-members/reorder`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(ids)
       });
       if (res.ok) {
@@ -782,7 +778,7 @@ export const AdminDashboard: React.FC = () => {
         const fd = new FormData();
         fd.append('file', historyFormLogoFile);
         const res = await fetch(`${API_URL}/api/upload`, {
-          method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd
+          method: 'POST', credentials: 'include', body: fd
         });
         if (res.ok) {
           const data = await res.json();
@@ -795,7 +791,7 @@ export const AdminDashboard: React.FC = () => {
         const fd = new FormData();
         fd.append('file', historyFormPhotoFile);
         const res = await fetch(`${API_URL}/api/upload`, {
-          method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd
+          method: 'POST', credentials: 'include', body: fd
         });
         if (res.ok) {
           const data = await res.json();
@@ -808,7 +804,7 @@ export const AdminDashboard: React.FC = () => {
         const fd = new FormData();
         fd.append('file', historyFormFlagFile);
         const res = await fetch(`${API_URL}/api/upload`, {
-          method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd
+          method: 'POST', credentials: 'include', body: fd
         });
         if (res.ok) {
           const data = await res.json();
@@ -829,7 +825,7 @@ export const AdminDashboard: React.FC = () => {
 
       const res = await fetch(url, {
         method: isEdit ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({
           eventYear: parseInt(historyFormYear),
           title: enText.title,
@@ -927,7 +923,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/history-events/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) fetchHistoryEvents();
         } catch (err) { console.error(err); }
@@ -966,10 +962,7 @@ export const AdminDashboard: React.FC = () => {
         isEdit ? `${API_URL}/api/team-members/${editingId}` : `${API_URL}/api/team-members`,
         {
           method: isEdit ? 'PUT' : 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
+          headers: { 'Content-Type': 'application/json' }, credentials: 'include',
           body: JSON.stringify(payload)
         }
       );
@@ -1049,7 +1042,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/team-members/${member.id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) {
             await Promise.all([fetchMembers(), fetchRepresentatives()]);
@@ -1069,14 +1062,14 @@ export const AdminDashboard: React.FC = () => {
       if (repFormLogoFile) {
         const fd = new FormData();
         fd.append('file', repFormLogoFile);
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: fd });
         if (res.ok) { const data = await res.json(); flagUrl = data.url; }
       }
       let photoUrl = repForm.imageUrl;
       if (repFormPhotoFile) {
         const fd = new FormData();
         fd.append('file', repFormPhotoFile);
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: fd });
         if (res.ok) { const data = await res.json(); photoUrl = data.url; }
       }
       const payload = { ...repForm, flagIconUrl: flagUrl, imageUrl: photoUrl };
@@ -1084,7 +1077,7 @@ export const AdminDashboard: React.FC = () => {
       const url = isEdit ? `${API_URL}/api/representatives/${editingRepId}` : `${API_URL}/api/representatives`;
       const res = await fetch(url, {
         method: isEdit ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(payload)
       });
       
@@ -1104,7 +1097,7 @@ export const AdminDashboard: React.FC = () => {
           try {
             const histRes = await fetch(`${API_URL}/api/history-events`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              headers: { 'Content-Type': 'application/json' }, credentials: 'include',
               body: JSON.stringify(historyPayload)
             });
             if (!histRes.ok) {
@@ -1154,7 +1147,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/representatives/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) fetchRepresentatives();
         } catch (err) { console.error(err); }
@@ -1283,7 +1276,7 @@ export const AdminDashboard: React.FC = () => {
       const formData = new FormData();
       formData.append('file', formPartnerFile);
       try {
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: formData });
         const data = await res.json();
         if (data.url) logoUrl = data.url;
       } catch (err) {
@@ -1305,7 +1298,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(payload),
       });
       if (res.ok) {
@@ -1320,7 +1313,7 @@ export const AdminDashboard: React.FC = () => {
   const handleDeletePartner = async (id: number) => {
     if (!window.confirm('Delete this partner?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/partners/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(`${API_URL}/api/partners/${id}`, { method: 'DELETE', credentials: 'include' });
       if (res.ok) fetchPartners();
     } catch (err) {
       console.error('Delete partner failed:', err);
@@ -1336,7 +1329,7 @@ export const AdminDashboard: React.FC = () => {
       const formData = new FormData();
       formData.append('file', formClientFile);
       try {
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: formData });
         const data = await res.json();
         if (data.url) logoUrl = data.url;
       } catch (err) {
@@ -1358,7 +1351,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(payload),
       });
       if (res.ok) {
@@ -1373,7 +1366,7 @@ export const AdminDashboard: React.FC = () => {
   const handleDeleteClient = async (id: number) => {
     if (!window.confirm('Delete this client logo?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/clients/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(`${API_URL}/api/clients/${id}`, { method: 'DELETE', credentials: 'include' });
       if (res.ok) fetchClients();
     } catch (err) {
       console.error('Delete client failed:', err);
@@ -1503,7 +1496,7 @@ export const AdminDashboard: React.FC = () => {
         try {
           const res = await fetch(`${API_URL}/api/services/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) fetchServices();
         } catch (err) {
@@ -1573,10 +1566,7 @@ export const AdminDashboard: React.FC = () => {
       const url = isEdit ? `${API_URL}/api/services/${editingServiceId}` : `${API_URL}/api/services`;
       const res = await fetch(url, {
         method: isEdit ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(payload)
       });
       
@@ -1629,10 +1619,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await fetch(`${API_URL}/api/services/reorder`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(ids)
       });
       if (!res.ok) {
@@ -1863,8 +1850,8 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Floating Logout Button */}
-      <button className="bfc-admin-logout-float" onClick={() => {
-        localStorage.removeItem('bfc_token');
+      <button className="bfc-admin-logout-float" onClick={async () => {
+        try { await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }); } catch {}
         navigate('/login');
       }}>
         <LogOut size={20} />
@@ -4259,7 +4246,7 @@ export const AdminDashboard: React.FC = () => {
                         fd.append('file', file);
                         const res = await fetch(`${API_URL}/api/upload`, {
                           method: 'POST',
-                          headers: { 'Authorization': `Bearer ${token}` },
+                          credentials: 'include',
                           body: fd
                         });
                         if (res.ok) {
@@ -4407,7 +4394,7 @@ export const AdminDashboard: React.FC = () => {
                               fd.append('file', file);
                               const res = await fetch(`${API_URL}/api/upload`, {
                                 method: 'POST',
-                                headers: { 'Authorization': `Bearer ${token}` },
+                                credentials: 'include',
                                 body: fd
                               });
                               if (res.ok) {
@@ -4495,7 +4482,7 @@ export const AdminDashboard: React.FC = () => {
                                 fd.append('file', file);
                                 const res = await fetch(`${API_URL}/api/upload`, {
                                   method: 'POST',
-                                  headers: { 'Authorization': `Bearer ${token}` },
+                                  credentials: 'include',
                                   body: fd
                                 });
                                 if (res.ok) {

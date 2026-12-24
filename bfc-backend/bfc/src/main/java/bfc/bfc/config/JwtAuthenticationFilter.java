@@ -3,6 +3,7 @@ package bfc.bfc.config;
 import bfc.bfc.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,30 +30,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
+        String token = null;
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
+        // 1. HttpOnly cookie (preferred)
+        if (request.getCookies() != null) {
+            for (Cookie c : request.getCookies()) {
+                if ("bfc_token".equals(c.getName())) {
+                    token = c.getValue();
+                    break;
+                }
+            }
         }
 
-        String token = authHeader.substring(7);
-
-        if (!jwtService.isTokenValid(token)) {
-            filterChain.doFilter(request, response);
-            return;
+        // 2. Fallback to Authorization header (for backwards compatibility / dev tools)
+        if (token == null) {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                token = authHeader.substring(7);
+            }
         }
 
-        String email = jwtService.extractEmail(token);
-
-        var userOpt = userRepository.findByEmail(email);
-        if (userOpt.isPresent()) {
-            var user = userOpt.get();
-            var authToken = new UsernamePasswordAuthenticationToken(
-                    user, null, java.util.Collections.emptyList()
-            );
-            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authToken);
+        if (token != null && jwtService.isTokenValid(token)) {
+            String email = jwtService.extractEmail(token);
+            var userOpt = userRepository.findByEmail(email);
+            if (userOpt.isPresent()) {
+                var user = userOpt.get();
+                var authToken = new UsernamePasswordAuthenticationToken(
+                        user, null, java.util.Collections.emptyList()
+                );
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
         }
 
         filterChain.doFilter(request, response);

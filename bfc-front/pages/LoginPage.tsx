@@ -20,21 +20,14 @@ const LoginPage: React.FC = () => {
       const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
-        throw new Error('Invalid email or password');
+        const data = await response.json().catch(() => ({} as any));
+        throw new Error(data.message || 'Invalid email or password');
       }
-
-      const data = await response.json();
-
-      // Store token and user info
-      localStorage.setItem('bfc_token', data.token);
-      localStorage.setItem('bfc_user', JSON.stringify({
-        name: data.name,
-        email: data.email,
-      }));
 
       navigate('/admin');
     } catch (err: any) {

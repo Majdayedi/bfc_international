@@ -34,6 +34,7 @@ const ComplianceComposer = lazy(() => import('./pages/ComplianceComposer').then(
 const ArticleBuilder = lazy(() => import('./pages/ArticleBuilder').then((m) => ({ default: m.ArticleBuilder })));
 const ProjectBuilder = lazy(() => import('./pages/ProjectBuilder').then((m) => ({ default: m.ProjectBuilder })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.default })));
+const NotFound = lazy(() => import('./src/components/NotFound').then((m) => ({ default: m.default })));
 
 const App: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -178,6 +179,7 @@ const App: React.FC = () => {
         <Route path="/compliance-composer" element={<ErrorBoundary><ComplianceComposer /></ErrorBoundary>} />
         <Route path="/article-builder" element={<ErrorBoundary><ArticleBuilder /></ErrorBoundary>} />
         <Route path="/project-builder" element={<ErrorBoundary><ProjectBuilder /></ErrorBoundary>} />
+        <Route path="*" element={<ErrorBoundary><NotFound /></ErrorBoundary>} />
       </Routes>
       </Suspense>
 

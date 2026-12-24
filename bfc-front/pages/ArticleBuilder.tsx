@@ -1395,12 +1395,6 @@ export const ArticleBuilder: React.FC = () => {
   const handleExportJson = useCallback(() => { download(exportJson(state),  `${sanitizeSlug(state.title)}.json`, 'application/json'); setExportDropdownOpen(false); }, [state]);
 
   const handleSave = useCallback((isPublished: boolean = true) => {
-    const token = localStorage.getItem('bfc_token');
-    if (!token) {
-      alert('You must be logged in to save articles.');
-      navigate('/login');
-      return;
-    }
 
     setSaveStatus('saving');
 
@@ -1460,10 +1454,7 @@ export const ArticleBuilder: React.FC = () => {
 
     fetch(url, {
       method: method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
+      headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify(payload)
     })
       .then((res) => {

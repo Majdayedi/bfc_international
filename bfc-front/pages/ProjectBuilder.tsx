@@ -856,8 +856,6 @@ export const ProjectBuilder: React.FC = () => {
   const [articles, setArticles] = useState<any[]>([]);
   const [representatives, setRepresentatives] = useState<any[]>([]);
 
-  const token = localStorage.getItem('bfc_token');
-
   // Load articles checklist
   useEffect(() => {
     fetch(`${API_URL}/api/articles`)
@@ -1276,7 +1274,7 @@ export const ProjectBuilder: React.FC = () => {
     try {
       const res = await fetch(`${API_URL}/api/upload`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
+        credentials: 'include',
         body: fd
       });
       if (res.ok) {
@@ -1586,11 +1584,6 @@ export const ProjectBuilder: React.FC = () => {
      ================================================================ */
 
   const handleSave = useCallback((isPublished: boolean = true) => {
-    if (!token) {
-      alert('You must be logged in to save projects.');
-      navigate('/login');
-      return;
-    }
 
     setSaveStatus('saving');
 
@@ -1658,10 +1651,7 @@ export const ProjectBuilder: React.FC = () => {
 
     fetch(url, {
       method: method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
+      headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify(payload)
     })
       .then((res) => {
@@ -1690,7 +1680,7 @@ export const ProjectBuilder: React.FC = () => {
         setSaveStatus('idle');
         alert('Failed to save project to server.');
       });
-  }, [state, projectId, token, editLang, articleFontFamily, articleFontSize, articleTextColor, navigate, setSearchParams]);
+  }, [state, projectId, editLang, articleFontFamily, articleFontSize, articleTextColor, navigate, setSearchParams]);
 
   // Memoize checked article details for preview
   const previewRelatedArticles = useMemo(() => {

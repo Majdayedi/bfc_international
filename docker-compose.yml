@@ -33,8 +33,9 @@ services:
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - APP_JWT_SECRET=${JWT_SECRET}
+      - APP_ADMIN_PASSWORD=${ADMIN_PASSWORD}
       # CORS: the public origin(s) browsers will actually call from.
-      - APP_CORS_ALLOWED_ORIGINS=${PUBLIC_SITE_URL},http://localhost:3001
+      - APP_CORS_ALLOWED_ORIGINS=${PUBLIC_SITE_URL}
     ports:
       - "${BACKEND_PORT:-8085}:8085"
     volumes:

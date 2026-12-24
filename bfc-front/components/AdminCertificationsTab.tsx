@@ -204,7 +204,7 @@ export const AdminCertificationsTab: React.FC<{ token: string, setConfirmDialog:
         try {
           const res = await fetch(`${API_URL}/api/courses/delete/${id}`, {
             method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
           });
           if (res.ok) fetchCourses();
         } catch (err) {
@@ -220,14 +220,14 @@ export const AdminCertificationsTab: React.FC<{ token: string, setConfirmDialog:
       let finalLogo = logo;
       if (logoFile) {
         const fd = new FormData(); fd.append('file', logoFile);
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: fd });
         if (res.ok) { const data = await res.json(); finalLogo = data.url; }
       }
 
       let finalBrochureUrl = brochureUrl;
       if (brochureFile) {
         const fd = new FormData(); fd.append('file', brochureFile);
-        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd });
+        const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', credentials: 'include', body: fd });
         if (res.ok) { const data = await res.json(); finalBrochureUrl = data.url; }
       }
 
@@ -289,7 +289,7 @@ export const AdminCertificationsTab: React.FC<{ token: string, setConfirmDialog:
 
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify(payload)
       });
 

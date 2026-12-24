@@ -252,6 +252,7 @@
 
 .ud-btn {
   width: 100%;
+  box-sizing: border-box;
   border-radius: 0;
   padding: 1rem;
   font-weight: 600;

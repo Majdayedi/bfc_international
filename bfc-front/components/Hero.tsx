@@ -34,6 +34,7 @@ export const Hero: React.FC = () => {
   ];
 
   const [repLinks, setRepLinks] = useState<RepLink[]>(fallbackRepresentativeLinks);
+  const [localRep, setLocalRep] = useState<any>(null);
   const localizedRepLinks: RepLink[] = repLinks.map((rep) => ({
     ...rep,
     label: localizedField(rep, 'label', lang),
@@ -44,8 +45,7 @@ export const Hero: React.FC = () => {
   const videoPanelRef = useRef<HTMLDivElement | null>(null);
   const videoCaptionRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch representatives dynamically from backend
-  useEffect(() => {
+  // Fetch representatives dynamically from backend  useEffect(() => {
     fetch(`${API_URL}/api/representatives`)
       .then((res) => res.json())
       .then((data) => {
@@ -64,6 +64,12 @@ export const Hero: React.FC = () => {
       })
       .catch((err) => console.error('Error fetching representatives for hero:', err));
   }, []);
+
+  // Detect viewer's country using IP geolocation and show their local representative  useEffect(() => {
+    const fetchLocalRep = async () => {      try {        // Use IP geolocation to get viewer's country
+        const geoRes = await fetch('https://ipapi.co/json/', { cache: 'no-store' });        if (!geoRes.ok) throw new Error('Geolocation failed');        const geo = await geoRes.json();        const viewerCountry = geo.country_name;
+                // Try to find a matching representative
+        const res = await fetch(`${API_URL}/api/representatives/by-country/${encodeURIComponent(viewerCountry)}`, { cache: 'no-store' });        if (res.ok) {          const rep = await res.json();          setLocalRep(rep);        }      } catch (err) {        console.error('Error fetching local representative:', err);      }    };    fetchLocalRep();  }, []);
 
   // Scroll animation: video panel floats up, hero content is pushed up.
   // Target progress comes from scroll; rendered progress eases toward it every
@@ -178,6 +184,15 @@ export const Hero: React.FC = () => {
                   ))}
                 </ul>
               </nav>
+              {localRep && (
+                <div className="hero__local-rep" style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.15)', borderRadius: '0.5rem', backdropFilter: 'blur(4px)' }}>
+                  <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.9 }}>Your local representative:</p>
+                  <Link to={`/representatives/${localRep.slug}`} style={{ color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
+                    <img src={localRep.flagIconUrl?.startsWith('http') ? localRep.flagIconUrl : `${API_URL}${localRep.flagIconUrl?.startsWith('/') ? '' : '/'}${localRep.flagIconUrl || ''}`} alt="" style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '2px' }} />
+                    <span>{localRep.title || localRep.location}</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
