@@ -161,33 +161,18 @@ const getUploadUrl = (url: string | null | undefined): string => {
   return url;
 };
 
-// Render a flag image with a fallback if the image fails to load
+// Render a flag image
 const FlagImg = ({ src, alt, title, small, className }: { src: string; alt?: string; title?: string; small?: boolean; className?: string }) => {
-  const [err, setErr] = useState(false);
   const resolvedSrc = getUploadUrl(src);
 
-  useEffect(() => {
-    setErr(false);
-  }, [src]);
-
-  if (resolvedSrc && !err) {
-    return (
-      <img
-        src={resolvedSrc}
-        alt={alt || title || 'flag'}
-        title={title || alt}
-        className={className}
-        style={className ? undefined : { width: small ? 18 : 24, height: small ? 13 : 16, objectFit: 'cover', borderRadius: 2, display: 'inline-block' }}
-        onError={() => setErr(true)}
-      />
-    );
-  }
-
-  const countryCode = getCountryByName(title || alt)?.code || '';
   return (
-    <span className={`flag-fallback ${className || ''}`} title={title || alt}>
-      {countryCode ? countryCode.toUpperCase() : (alt || title || '?').charAt(0).toUpperCase()}
-    </span>
+    <img
+      src={resolvedSrc}
+      alt={alt || title || 'flag'}
+      title={title || alt}
+      className={className}
+      style={className ? undefined : { width: small ? 18 : 24, height: small ? 13 : 16, objectFit: 'cover', borderRadius: 2, display: 'inline-block' }}
+    />
   );
 };
 

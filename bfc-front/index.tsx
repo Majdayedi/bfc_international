@@ -40,22 +40,6 @@ function pickRandomPhoto(): string {
   return RANDOM_PHOTOS[Math.floor(Math.random() * RANDOM_PHOTOS.length)];
 }
 
-// Global fallback for broken images
-document.addEventListener('error', (e) => {
-  const target = e.target as HTMLImageElement;
-  if (target && target.tagName === 'IMG') {
-    // Prevent infinite loop
-    if (target.dataset.fallbackApplied === 'true') return;
-    target.dataset.fallbackApplied = 'true';
-    target.onerror = null;
-    if (isPersonImage(target)) {
-      target.src = SILHOUETTE_IMG;
-    } else {
-      target.src = pickRandomPhoto();
-    }
-  }
-}, true);
-
 // Global fetch wrapper: send cookies and CSRF token automatically
 const originalFetch = window.fetch;
 window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {

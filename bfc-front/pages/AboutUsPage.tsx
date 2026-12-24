@@ -84,33 +84,18 @@ const getCountryCode = (name: string | undefined): string => {
   )?.code || '';
 };
 
-// Flag image with graceful fallback: shows a country-code badge if the image URL fails to load
+// Flag image: shows the image from the resolved source
 const FlagImg = ({ src, alt, title }: { src: string; alt?: string; title?: string }) => {
   const t = useT();
-  const [err, setErr] = useState(false);
   const resolvedSrc = getUploadUrl(src);
 
-  useEffect(() => {
-    setErr(false);
-  }, [src]);
-
-  if (resolvedSrc && !err) {
-    return (
-      <img
-        src={resolvedSrc}
-        alt={alt || title || t('about.flagFallbackAlt')}
-        title={title || alt}
-        onError={() => setErr(true)}
-        style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
-      />
-    );
-  }
-
-  const countryCode = getCountryCode(title || alt);
   return (
-    <span className="flag-fallback" title={title || alt}>
-      {countryCode ? countryCode.toUpperCase() : (alt || title || '?').charAt(0).toUpperCase()}
-    </span>
+    <img
+      src={resolvedSrc}
+      alt={alt || title || t('about.flagFallbackAlt')}
+      title={title || alt}
+      style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+    />
   );
 };
 
