@@ -139,27 +139,29 @@ export const Footer: React.FC = () => {
           <div className="footer__countries-grid">
             {offices.map((office) => (
               <div key={office.country} className="footer__country">
-                <img
-                  src={office.flag}
-                  alt={t('footer.flagAlt', { country: countryLabel(office.country) })}
-                  className="footer__flag"
-                />
-                <div className="footer__country-info">
-                  <span className="footer__country-name">{countryLabel(office.country)}</span>
-                  <span className="footer__country-city" style={{ fontWeight: 400, opacity: 0.8, marginTop: '4px' }}>{office.location}</span>
-                  {office.managerEmail && (
-                    <a href={`mailto:${office.managerEmail}`} className="footer__country-email" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#99cdb3', textDecoration: 'none', marginTop: 2 }}>
-                      <Mail size={12} />
-                      {office.managerEmail}
-                    </a>
-                  )}
-                  {office.phone && (
-                    <a href={`tel:${office.phone}`} className="footer__country-phone" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#99cdb3', textDecoration: 'none', marginTop: 2 }}>
-                      <Phone size={12} />
-                      {office.phone}
-                    </a>
-                  )}
+                <div className="footer__country-top">
+                  <img
+                    src={office.flag}
+                    alt={t('footer.flagAlt', { country: countryLabel(office.country) })}
+                    className="footer__flag"
+                  />
+                  <div className="footer__country-info">
+                    <span className="footer__country-name">{countryLabel(office.country)}</span>
+                    <span className="footer__country-city" style={{ fontWeight: 400, opacity: 0.8, marginTop: '4px' }}>{office.location}</span>
+                  </div>
                 </div>
+                {office.managerEmail && (
+                  <a href={`mailto:${office.managerEmail}`} className="footer__country-email">
+                    <Mail size={12} />
+                    <span>{office.managerEmail}</span>
+                  </a>
+                )}
+                {office.phone && (
+                  <a href={`tel:${office.phone}`} className="footer__country-phone">
+                    <Phone size={12} />
+                    <span>{office.phone}</span>
+                  </a>
+                )}
               </div>
             ))}
           </div>
