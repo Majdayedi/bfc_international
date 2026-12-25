@@ -78,8 +78,10 @@ public class DataSeeder implements CommandLineRunner {
     @Value("${app.admin.email:admin@bfc.com}")
     private String adminEmail;
 
-    @Value("${app.admin.password}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
+    // Admin password is only required when seeding is enabled.
+    // When seeding is disabled, the runner returns early before any password check.
 
     public DataSeeder(UserRepository userRepository,
                       TeamMemberRepository teamMemberRepository, 

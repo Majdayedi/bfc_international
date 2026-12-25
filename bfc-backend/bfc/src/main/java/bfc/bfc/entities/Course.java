@@ -22,6 +22,7 @@ public class Course {
 
     private String institution;
     private String country;
+    @Column(name = "`year`")
     private String year;
     private String category;
 
