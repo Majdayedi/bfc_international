@@ -60,6 +60,10 @@ window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 const root = ReactDOM.createRoot(rootElement);
+
+// Prime the CSRF token cookie so mutating requests (login aside) carry X-XSRF-TOKEN.
+fetch('/api/auth/csrf', { credentials: 'include' }).catch(() => {});
+
 root.render(
   <React.StrictMode>
     <BrowserRouter>

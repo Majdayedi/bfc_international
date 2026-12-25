@@ -738,9 +738,17 @@ export const AdminDashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!token) {
-      navigate('/login', { replace: true });
-    } else {
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/auth/me`, { credentials: 'include' });
+        if (!res.ok) {
+          navigate('/login', { replace: true });
+          return;
+        }
+      } catch {
+        navigate('/login', { replace: true });
+        return;
+      }
       fetchMembers();
       fetchArticles();
       fetchProjects();
@@ -749,7 +757,7 @@ export const AdminDashboard: React.FC = () => {
       fetchServices();
       fetchContactMessages();
       fetchServiceOptions();
-    }
+    })();
   }, [token, navigate]);
 
   if (!token) return null;

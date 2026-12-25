@@ -26,6 +26,12 @@ const LoginPage: React.FC = () => {
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({} as any));
+        if (response.status === 429) {
+          throw new Error('Too many attempts. Please wait 60 seconds and try again.');
+        }
+        if (response.status === 403) {
+          throw new Error('Access denied. Please try again.');
+        }
         throw new Error(data.message || 'Invalid email or password');
       }
 

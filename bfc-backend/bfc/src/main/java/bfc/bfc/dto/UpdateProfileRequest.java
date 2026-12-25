@@ -20,6 +20,7 @@ public class UpdateProfileRequest {
     @NotBlank(message = "Current password is required")
     private String currentPassword;
 
-    @jakarta.validation.constraints.Size(min = 15, message = "New password must be at least 15 characters")
+    // Length is validated in UserService only when a new password is provided
+    // (an empty value means "keep the current password").
     private String newPassword;
 }
