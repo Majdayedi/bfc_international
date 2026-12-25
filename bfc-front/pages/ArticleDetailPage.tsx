@@ -773,12 +773,13 @@ export const ArticleDetailPage: React.FC = () => {
     setData(null);
     setLoading(true);
 
-    fetch(`${API_URL}/api/articles`)
-      .then(r => r.json())
-      .then((articles) => {
+    fetch(`${API_URL}/api/articles/slug/${encodeURIComponent(slug)}`)
+      .then(r => {
+        if (!r.ok) throw new Error('not found');
+        return r.json();
+      })
+      .then((found) => {
         if (cancelled) return;
-        const list = Array.isArray(articles) ? articles : [];
-        const found = list.find((a: any) => a.slug === slug || slugify(a.title) === slug || String(a.id) === slug);
         if (found) {
           let content: any = {};
           try {
