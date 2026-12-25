@@ -4400,6 +4400,7 @@ export const AdminDashboard: React.FC = () => {
                       {formCvUploading && <span className="bfc-id-uploading-sm">Uploading...</span>}
                       {formCvUploadError && <span className="bfc-id-error-sm">{formCvUploadError}</span>}
                       {formCvUrl && !formCvUploading && (
+                        <>
                         <button
                           type="button"
                           className="bfc-cv-clear-btn"
@@ -4435,9 +4436,10 @@ export const AdminDashboard: React.FC = () => {
                             });
                           }}
                         >
-                          <FileDown size={14} />
+                                                    <FileDown size={14} />
                         </button>
-                      )}
+                        </>
+                      )}
                     </div>
                   </div>
 
