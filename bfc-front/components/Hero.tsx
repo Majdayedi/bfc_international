@@ -66,10 +66,19 @@ export const Hero: React.FC = () => {
   }, []);
 
   // Detect viewer's country using IP geolocation and show their local representative  useEffect(() => {
-    const fetchLocalRep = async () => {      try {        // Use IP geolocation to get viewer's country
-        const geoRes = await fetch('https://ipapi.co/json/', { cache: 'no-store' });        if (!geoRes.ok) throw new Error('Geolocation failed');        const geo = await geoRes.json();        const viewerCountry = geo.country_name;
-                // Try to find a matching representative
-        const res = await fetch(`${API_URL}/api/representatives/by-country/${encodeURIComponent(viewerCountry)}`, { cache: 'no-store' });        if (res.ok) {          const rep = await res.json();          setLocalRep(rep);        }      } catch (err) {        console.error('Error fetching local representative:', err);      }    };    fetchLocalRep();  }, []);
+        const fetchLocalRep = async () => {
+      try {
+        // Ask the backend to detect the viewer's country from their IP
+        // and return the matching local representative (avoids CORS issues).
+        const res = await fetch(`${API_URL}/api/representatives/local`, { cache: 'no-store' });
+        if (res.ok) {
+          const rep = await res.json();
+          setLocalRep(rep);
+        }
+      } catch (err) {
+        console.error('Error fetching local representative:', err);
+      }
+    };    fetchLocalRep();  }, []);
 
   // Scroll animation: video panel floats up, hero content is pushed up.
   // Target progress comes from scroll; rendered progress eases toward it every

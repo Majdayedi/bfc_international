@@ -6,8 +6,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.List;
 import java.util.Optional;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/representatives")
@@ -19,6 +31,44 @@ public class RepresentativeController {
     @GetMapping
     public List<Representative> getAllRepresentatives() {
         return representativeRepository.findAll();
+    }
+
+    private static final Logger log = LoggerFactory.getLogger(RepresentativeController.class);
+
+    @GetMapping("/local")
+    public ResponseEntity<Representative> getLocalRepresentative(HttpServletRequest request) {
+        String clientIp = request.getHeader("X-Real-IP");
+        if (clientIp == null || clientIp.isBlank()) {
+            clientIp = request.getRemoteAddr();
+        }
+        if (clientIp == null || clientIp.isBlank()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://ipapi.co/" + clientIp + "/json/"))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                log.warn("ipapi.co returned status {} for IP {}", response.statusCode(), clientIp);
+                return ResponseEntity.notFound().build();
+            }
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode json = mapper.readTree(response.body());
+            String country = json.path("country_name").asText(null);
+            if (country == null || country.isBlank()) {
+                return ResponseEntity.notFound().build();
+            }
+            return representativeRepository.findByCountry(country)
+                    .map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.notFound().build());
+        } catch (Exception e) {
+            log.warn("Failed to resolve local representative for IP {}: {}", clientIp, e.getMessage());
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping("/by-country/{country}")
