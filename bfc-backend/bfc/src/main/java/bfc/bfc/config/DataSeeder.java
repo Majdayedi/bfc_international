@@ -111,6 +111,28 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        boolean hasUsers = userRepository.count() > 0;
+
+        // Keep an existing admin password in sync with APP_ADMIN_PASSWORD even
+        // when content seeding is disabled. Changing the env var and restarting
+        // must actually change the login password.
+        if (hasUsers && adminPassword != null && !adminPassword.isBlank()) {
+            var adminOpt = userRepository.findByEmail(adminEmail);
+            if (adminOpt.isEmpty()) {
+                adminOpt = userRepository.findAll().stream().findFirst();
+            }
+            if (adminOpt.isPresent()) {
+                var admin = adminOpt.get();
+                if (!passwordEncoder.matches(adminPassword, admin.getPassword())) {
+                    admin.setPassword(passwordEncoder.encode(adminPassword));
+                    userRepository.save(admin);
+                    log.info("Admin password updated from APP_ADMIN_PASSWORD ({})", admin.getEmail());
+                } else {
+                    log.info("Admin user already exists, password unchanged");
+                }
+            }
+        }
+
         if (!seedEnabled) {
             log.info("Data seeding disabled (app.seed.enabled=false); using existing database as-is");
             return;
@@ -119,7 +141,7 @@ public class DataSeeder implements CommandLineRunner {
         // Seed initial admin user — only when there is no user at all. The
         // password comes from the APP_ADMIN_PASSWORD env var (no default);
         // startup fails if it is missing.
-        if (userRepository.count() == 0) {
+        if (!hasUsers) {
             if (adminPassword == null || adminPassword.isBlank()) {
                 throw new IllegalStateException("APP_ADMIN_PASSWORD is required to seed the initial admin user");
             }
@@ -131,29 +153,6 @@ public class DataSeeder implements CommandLineRunner {
 
             userRepository.save(admin);
             log.info("Initial admin user seeded ({})", adminEmail);
-        } else {
-            // Keep the admin password in sync with APP_ADMIN_PASSWORD so changing
-            // the env var and restarting actually changes the login password.
-            if (adminPassword != null && !adminPassword.isBlank()) {
-                var adminOpt = userRepository.findByEmail(adminEmail);
-                if (adminOpt.isEmpty()) {
-                    adminOpt = userRepository.findAll().stream().findFirst();
-                }
-                if (adminOpt.isPresent()) {
-                    var admin = adminOpt.get();
-                    if (!passwordEncoder.matches(adminPassword, admin.getPassword())) {
-                        admin.setPassword(passwordEncoder.encode(adminPassword));
-                        userRepository.save(admin);
-                        log.info("Admin password updated from APP_ADMIN_PASSWORD ({})", admin.getEmail());
-                    } else {
-                        log.info("Admin user already exists, password unchanged");
-                    }
-                } else {
-                    log.info("Admin user already exists, skipping seed");
-                }
-            } else {
-                log.info("Admin user already exists, skipping seed");
-            }
         }
 
         // Seed team members from About Us page
