@@ -1,6 +1,24 @@
 .hscroll {
   background: #204383;
   overflow: hidden;
+  min-height: 520px;
+}
+
+@media (max-width: 768px) {
+  .hscroll {
+    min-height: 420px;
+  }
+}
+
+.hscroll--loading .hscroll__skeleton {
+  height: 440px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+}
+
+@media (max-width: 768px) {
+  .hscroll--loading .hscroll__skeleton {
+    height: 320px;
+  }
 }
 
 .hscroll__header {

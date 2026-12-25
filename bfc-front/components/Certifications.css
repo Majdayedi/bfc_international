@@ -86,7 +86,8 @@
   align-items: center;
   gap: 2.5rem;
   flex-wrap: wrap;
-}
+  min-height: 120px;
+}
 
 .certif__logo-item {
   display: flex;

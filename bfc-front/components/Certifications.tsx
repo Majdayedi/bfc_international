@@ -81,7 +81,7 @@ export const Certifications: React.FC = () => {
             <div key={partner.id} className="certif__logo-item">
               <div className="certif__logo-window">
                 {partner.logo ? (
-                  <img src={partner.logo} alt={partner.name} className="certif__logo-img" />
+                  <img src={partner.logo} alt={partner.name} className="certif__logo-img" width={52} height={52} />
                 ) : (
                   <span className="certif__logo-placeholder">{partner.name ? partner.name.slice(0, 2).toUpperCase() : 'P'}</span>
                 )}

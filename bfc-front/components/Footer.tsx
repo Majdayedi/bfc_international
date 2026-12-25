@@ -144,6 +144,8 @@ export const Footer: React.FC = () => {
                     src={office.flag}
                     alt={t('footer.flagAlt', { country: countryLabel(office.country) })}
                     className="footer__flag"
+                    width={36}
+                    height={24}
                   />
                   <div className="footer__country-info">
                     <span className="footer__country-name">{countryLabel(office.country)}</span>

@@ -85,7 +85,8 @@ const App: React.FC = () => {
         <Navbar onOpenMenu={() => toggleMenu(true)} />
       )}
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
+
       <Routes>
         <Route
           path="/"

@@ -152,6 +152,8 @@ export const Hero: React.FC = () => {
             src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=65&w=1400&auto=format&fit=crop"
             alt={t('hero.bgImageAlt')}
             className="hero__bg-image"
+            width={1400}
+            height={933}
             loading="eager"
             fetchPriority="high"
             decoding="async"
@@ -184,6 +186,8 @@ export const Hero: React.FC = () => {
                           src={country.flag}
                           alt=""
                           className="hero__representative-flag"
+                          width={18}
+                          height={12}
                           loading="lazy"
                           decoding="async"
                         />
@@ -193,22 +197,24 @@ export const Hero: React.FC = () => {
                   ))}
                 </ul>
               </nav>
-              {localRep && (
-                <div className="hero__local-rep" style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.15)', borderRadius: '0.5rem', backdropFilter: 'blur(4px)' }}>
-                  <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.9 }}>Your local representative:</p>
-                  <Link to={`/representatives/${localRep.slug}`} style={{ color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
-                    <img src={localRep.flagIconUrl?.startsWith('http') ? localRep.flagIconUrl : `${API_URL}${localRep.flagIconUrl?.startsWith('/') ? '' : '/'}${localRep.flagIconUrl || ''}`} alt="" style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '2px' }} />
-                    <span>{localRep.title || localRep.location}</span>
-                  </Link>
-                </div>
-              )}
+              <div className="hero__local-rep-slot" style={{ minHeight: '4.5rem' }}>
+                {localRep && (
+                  <div className="hero__local-rep" style={{ marginTop: '1rem', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.15)', borderRadius: '0.5rem', backdropFilter: 'blur(4px)' }}>
+                    <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.9 }}>Your local representative:</p>
+                    <Link to={`/representatives/${localRep.slug}`} style={{ color: '#fff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
+                      <img src={localRep.flagIconUrl?.startsWith('http') ? localRep.flagIconUrl : `${API_URL}${localRep.flagIconUrl?.startsWith('/') ? '' : '/'}${localRep.flagIconUrl || ''}`} alt="" width={24} height={16} style={{ width: '24px', height: '16px', objectFit: 'cover', borderRadius: '2px' }} />
+                      <span>{localRep.title || localRep.location}</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
           {/* Floating consultation card */}
           <div className="hero__card">
             <div className="hero__card-image">
-              <img src={contact} alt={t('hero.cardImageAlt')} className="hero__card-image-img" />
+              <img src={contact} alt={t('hero.cardImageAlt')} className="hero__card-image-img" width={400} height={300} />
               <div className="hero__card-image-overlay"></div>
             </div>
             <a

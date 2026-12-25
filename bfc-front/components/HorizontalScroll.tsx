@@ -10,6 +10,7 @@ import { useT, useLanguage, localizedField } from '../src/i18n';
 gsap.registerPlugin(ScrollTrigger);
 
 export const HorizontalScroll: React.FC = () => {
+  const t = useT();
   const sectionRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
   const [articles, setArticles] = useState<any[]>([]);
@@ -126,7 +127,21 @@ export const HorizontalScroll: React.FC = () => {
     return () => mm.revert();
   }, [articles]);
 
-  if (articles.length < 2) return null;
+  if (articles.length < 2) {
+    // Reserve the section's space while articles load so the page does not
+    // shift when the section mounts (CLS). The min-height on .hscroll keeps
+    // the layout stable even before content arrives.
+    return (
+      <section className="hscroll hscroll--loading" aria-busy="true" aria-label={t('home.titleLine1')}>
+        <div className="hscroll__header">
+          <div className="hscroll__header-inner">
+            <h2 className="hscroll__title">{t('home.titleLine1')} <span className="hscroll__title-accent">{t('home.titleAccent')}</span></h2>
+          </div>
+        </div>
+        <div className="hscroll__skeleton" />
+      </section>
+    );
+  }
 
   return (
     <Section articles={articles} sectionRef={sectionRef} triggerRef={triggerRef} />

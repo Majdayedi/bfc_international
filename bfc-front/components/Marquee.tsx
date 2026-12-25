@@ -56,7 +56,7 @@ export const Marquee: React.FC = () => {
               {clients.map((client, j) => (
                 <div key={j} className="marquee__item">
                   {client.src && (
-                    <img src={client.src} alt={client.name || t('marquee.clientFallback')} className="marquee__logo-image" />
+                    <img src={client.src} alt={client.name || t('marquee.clientFallback')} className="marquee__logo-image" height={60} />
                   )}
                 </div>
               ))}
