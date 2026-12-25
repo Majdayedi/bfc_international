@@ -52,6 +52,8 @@ services:
         # Baked into the JS bundle at build time — must be the PUBLIC URL of
         # the API that visitors' browsers can reach, NOT a container name.
         VITE_API_URL: ${PUBLIC_API_URL}
+    environment:
+      - VITE_API_URL=http://backend:8085
     container_name: bfc-frontend
     ports:
       - "${FRONTEND_PORT:-80}:80"

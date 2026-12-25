@@ -4,7 +4,7 @@ import irmLogo from '../src/assets/certif/IRM.png';
 import bfcLogo from '../src/assets/bfc.png';
 import reandaLogo from '../src/assets/reanda.png';
 import gini from '../src/assets/certif/global_innovation_insititute.png';
-import TABC from '../src/assets/certif/TABC.png';
+import TABC from '../src/assets/certif/tabc.png';
 import { API_URL } from '../utils/constants';
 import { useT, useLanguage, localizedField } from '../src/i18n';
 

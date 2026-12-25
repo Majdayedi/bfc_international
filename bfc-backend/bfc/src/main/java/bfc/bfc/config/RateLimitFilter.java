@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Order(1)
 public class RateLimitFilter implements Filter {
 
-    private static final int MAX_REQUESTS_PER_MINUTE = 120;
+    private static final int MAX_REQUESTS_PER_MINUTE = 4;
     private static final long WINDOW_MS = 60_000;
 
     private final ConcurrentHashMap<String, RequestCounter> counters = new ConcurrentHashMap<>();
@@ -29,8 +29,15 @@ public class RateLimitFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
+        // Only rate-limit login and public form submissions.
+        if (!isLimited(httpRequest)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         String clientIp = getClientIp(httpRequest);
-        RequestCounter counter = counters.compute(clientIp, (key, existing) -> {
+        String key = clientIp + "|" + httpRequest.getMethod() + "|" + httpRequest.getRequestURI();
+        RequestCounter counter = counters.compute(key, (k, existing) -> {
             long now = System.currentTimeMillis();
             if (existing == null || (now - existing.windowStart) > WINDOW_MS) {
                 return new RequestCounter(now);
@@ -52,10 +59,28 @@ public class RateLimitFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    private boolean isLimited(HttpServletRequest request) {
+        String method = request.getMethod();
+        if (!"POST".equalsIgnoreCase(method)) {
+            return false;
+        }
+        String uri = request.getRequestURI();
+        if ("/api/auth/login".equals(uri)) {
+            return true;
+        }
+        if (uri.equals("/api/contact/submit") || uri.equals("/api/enrollments/submit")) {
+            return true;
+        }
+        return false;
+    }
+
     private String getClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-            return xForwardedFor.split(",")[0].trim();
+        // Trust only the header set by the reverse proxy (nginx sets X-Real-IP
+        // to $remote_addr, overwriting any value sent by the client). Do not
+        // trust X-Forwarded-For: a client can prepend a fake IP to it.
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
         }
         return request.getRemoteAddr();
     }

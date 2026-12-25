@@ -35,6 +35,7 @@ public class Project {
 
     private String flag;
 
+    @Column(name = "`year`")
     private String year;
 
     @Column(columnDefinition = "LONGTEXT")

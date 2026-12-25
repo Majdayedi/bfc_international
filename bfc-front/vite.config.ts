@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => {
         port: 3001,
         host: '0.0.0.0',
         proxy: {
+          '/api': {
+            target: 'http://localhost:8085',
+            changeOrigin: true,
+          },
           '/uploads': {
             target: 'http://localhost:8085',
             changeOrigin: true,
@@ -79,7 +83,7 @@ export default defineConfig(({ mode }) => {
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL || 'http://localhost:8085')
+        'process.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL ?? 'http://localhost:8085')
       },
       resolve: {
         alias: {

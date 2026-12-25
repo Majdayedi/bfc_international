@@ -15,12 +15,13 @@ import ici from '../src/assets/certif/ici.png';
 import irm from '../src/assets/certif/IRM.png';
 import bfcLogo from '../src/assets/bfc.png';
 import { useT, useLanguage, localizedField } from '../src/i18n';
+import { API_URL } from '../utils/constants';
 import './CourseDetail.css';
 
 const getUploadUrl = (path: string) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
-  return `http://localhost:8085${path}`;
+  return `${API_URL}${path}`;
 };
 
 /** Parses a JSON list column (learnPointsFr/Ar, journeyStepsFr/Ar). */
