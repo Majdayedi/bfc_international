@@ -128,6 +128,12 @@ This file lists the security controls implemented in the BFC Consulting & Innova
    - `POST /api/contact/submit` -> `ContactController.submitContact()`
    - `POST /api/enrollments/submit` -> `EnrollmentController.submitEnrollment()`
 
+### CV access control
+
+- `GET /api/cv/download?file=...` — requires authentication, path-traversal safe.
+- Public `GET /api/team-members` returns `cvUrl` (path only); actual file requires auth.
+- Contact and enrollment list endpoints return applicant data but require auth.
+
 ### Other public POST and upload endpoints
 
 - `POST /api/auth/logout` (public, under `/api/auth/**`)
@@ -146,7 +152,7 @@ This file lists the security controls implemented in the BFC Consulting & Innova
 
 ## Open Items Before Release
 
-- CV files are served publicly under `/uploads/cv/`. Review whether they should require authentication. (Not fixed.)
+- CV files are no longer served publicly under `/uploads/cv/`. Blocked in both Spring Security and nginx. Admin-only download via `GET /api/cv/download?file=...` with path traversal protection. (Fixed.)
 - The `TABC.png` / `tabc.png` filename casing mismatch. (Fixed: asset renamed to `tabc.png` and import updated.)
 - Public API docs (Swagger) are disabled in production base config; development keeps them enabled. (Fixed in config.)
 - The default admin password no longer has a production default; it is required via `APP_ADMIN_PASSWORD`. Development keeps a default. (Fixed.)

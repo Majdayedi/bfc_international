@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Shield, Users, Award, Zap, FileDown, Mail, Phone } from 'lucide-react';
+import { Globe, Shield, Users, Award, Zap, Mail, Phone } from 'lucide-react';
 import './AboutUsPage.css';
 import { API_URL } from '../utils/constants';
 import { COUNTRIES_WITH_FLAGS } from '../utils/countriesWithFlags';
@@ -445,14 +445,6 @@ export const AboutUsPage: React.FC = () => {
                       <span>+216-58-422-199</span>
                     </button>
                   </div>
-                  <button
-                    className="ap-team-action-btn ap-team-download-btn"
-                    title={t('about.downloadCvTitle')}
-                    aria-label={t('about.downloadCvAria', { name: 'Nadia Yaich' })}
-                    onClick={() => handlePdfDownload(getUploadUrl('/uploads/cv/CV Nadia YAICH  Février 2026.pdf'), 'nadia-yaich-cv.pdf')}
-                  >
-                    <FileDown size={20} />
-                  </button>
                 </div>
               </div>
             </div>
@@ -546,16 +538,7 @@ export const AboutUsPage: React.FC = () => {
                           <span>{member.phone || ''}</span>
                         </button>
                       </div>
-                      {member.cvUrl && (
-                        <button
-                          className="ap-team-action-btn ap-team-download-btn"
-                          title={t('about.downloadCvTitle')}
-                          aria-label={t('about.downloadCvAria', { name: member.name })}
-                          onClick={() => handlePdfDownload(getUploadUrl(member.cvUrl as string), `${member.name.toLowerCase().replace(/\s+/g, '-')}-cv.pdf`)}
-                        >
-                          <FileDown size={20} />
-                        </button>
-                      )}
+
                     </div>
                   </div>
                 </div>

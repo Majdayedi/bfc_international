@@ -89,6 +89,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/enrollments/submit").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/contact/service-options", "/api/contact/service-options/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/contact/submit").permitAll()
+                .requestMatchers("/uploads/cv/**").authenticated()
                 .requestMatchers("/uploads/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  FileText, Award, History, Users, MessageSquare, 
+  FileText, FileDown, Award, History, Users, MessageSquare, 
   UserCheck, Briefcase, LogOut, Plus, 
   Trash2, Edit2, Mail, Phone, Globe, X, 
   Upload, ChevronRight, LayoutDashboard,
@@ -4407,6 +4407,35 @@ export const AdminDashboard: React.FC = () => {
                           title="Remove CV"
                         >
                           <X size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="bfc-cv-download-btn"
+                          title="Download CV"
+                          onClick={() => {
+                            if (!formCvUrl) return;
+                            const filename = formCvUrl.split('/uploads/cv/')[1] || formCvUrl;
+                            fetch(`${API_URL}/api/cv/download?file=${filename}`, {
+                              credentials: 'include'
+                            }).then(res => {
+                              if (!res.ok) {
+                                alert('Failed to download CV');
+                                return;
+                              }
+                              res.blob().then(blob => {
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                window.URL.revokeObjectURL(url);
+                              });
+                            });
+                          }}
+                        >
+                          <FileDown size={14} />
                         </button>
                       )}
                     </div>
