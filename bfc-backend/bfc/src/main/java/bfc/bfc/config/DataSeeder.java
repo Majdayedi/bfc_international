@@ -132,7 +132,28 @@ public class DataSeeder implements CommandLineRunner {
             userRepository.save(admin);
             log.info("Initial admin user seeded ({})", adminEmail);
         } else {
-            log.info("Admin user already exists, skipping seed");
+            // Keep the admin password in sync with APP_ADMIN_PASSWORD so changing
+            // the env var and restarting actually changes the login password.
+            if (adminPassword != null && !adminPassword.isBlank()) {
+                var adminOpt = userRepository.findByEmail(adminEmail);
+                if (adminOpt.isEmpty()) {
+                    adminOpt = userRepository.findAll().stream().findFirst();
+                }
+                if (adminOpt.isPresent()) {
+                    var admin = adminOpt.get();
+                    if (!passwordEncoder.matches(adminPassword, admin.getPassword())) {
+                        admin.setPassword(passwordEncoder.encode(adminPassword));
+                        userRepository.save(admin);
+                        log.info("Admin password updated from APP_ADMIN_PASSWORD ({})", admin.getEmail());
+                    } else {
+                        log.info("Admin user already exists, password unchanged");
+                    }
+                } else {
+                    log.info("Admin user already exists, skipping seed");
+                }
+            } else {
+                log.info("Admin user already exists, skipping seed");
+            }
         }
 
         // Seed team members from About Us page
