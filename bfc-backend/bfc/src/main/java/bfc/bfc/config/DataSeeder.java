@@ -4,6 +4,7 @@ import bfc.bfc.entities.TeamMember;
 import bfc.bfc.entities.TeamMemberRole;
 import bfc.bfc.entities.ExtraFlag;
 import bfc.bfc.entities.User;
+import bfc.bfc.entities.UserRole;
 import bfc.bfc.entities.Article;
 import bfc.bfc.entities.Course;
 import bfc.bfc.repository.TeamMemberRepository;
@@ -80,7 +81,12 @@ public class DataSeeder implements CommandLineRunner {
 
     @Value("${app.admin.password:}")
     private String adminPassword;
-    // Admin password is only required when seeding is enabled.
+
+    // Optional recovery: clear 2FA for this email at startup (lost phone).
+    @Value("${app.reset-totp-email:}")
+    private String resetTotpEmail;
+
+    // Admin password is only required when seeding is enabled.
     // When seeding is disabled, the runner returns early before any password check.
 
     public DataSeeder(UserRepository userRepository,
@@ -113,6 +119,17 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         boolean hasUsers = userRepository.count() > 0;
 
+        if (resetTotpEmail != null && !resetTotpEmail.isBlank()) {
+            userRepository.findByEmail(resetTotpEmail.trim()).ifPresent(u -> {
+                u.setTotpEnabled(false);
+                u.setTotpSecret(null);
+                u.setTotpBackupCodes(null);
+                u.setTotpFailedAttempts(0);
+                userRepository.save(u);
+                log.warn("2FA reset for {} (APP_RESET_TOTP_EMAIL); set up 2FA again at next login", u.getEmail());
+            });
+        }
+
         // Keep an existing admin password in sync with APP_ADMIN_PASSWORD even
         // when content seeding is disabled. Changing the env var and restarting
         // must actually change the login password.
@@ -133,6 +150,16 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
 
+        // Accounts created before user roles existed are admins.
+        if (hasUsers) {
+            for (User u : userRepository.findAll()) {
+                if (u.getRole() == null) {
+                    u.setRole(UserRole.ADMIN);
+                    userRepository.save(u);
+                }
+            }
+        }
+
         if (!seedEnabled) {
             log.info("Data seeding disabled (app.seed.enabled=false); using existing database as-is");
             return;
@@ -149,6 +176,7 @@ public class DataSeeder implements CommandLineRunner {
                     .name("Admin")
                     .email(adminEmail)
                     .password(passwordEncoder.encode(adminPassword))
+                    .role(UserRole.ADMIN)
                     .build();
 
             userRepository.save(admin);

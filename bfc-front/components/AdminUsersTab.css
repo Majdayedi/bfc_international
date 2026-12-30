@@ -1,0 +1,119 @@
+.bfc-users-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.bfc-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(32, 67, 131, 0.12);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+.bfc-users-hint {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.bfc-users-table-wrap {
+  background: #fff;
+  border: 1px solid rgba(32, 67, 131, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  overflow-x: auto;
+}
+.bfc-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.bfc-users-table thead th {
+  padding: 0.9rem 1.25rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+  background: #f5f8fc;
+  border-bottom: 1px solid rgba(32, 67, 131, 0.1);
+  white-space: nowrap;
+}
+.bfc-users-table tbody td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(32, 67, 131, 0.07);
+  vertical-align: middle;
+}
+.bfc-users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.bfc-users-table tbody tr:hover {
+  background: #f8fafd;
+}
+.bfc-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.bfc-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #eef3fb;
+  color: #204383;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bfc-user-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+}
+.bfc-user-email {
+  font-size: 0.85rem;
+  color: #4b5563;
+  word-break: break-all;
+}
+.bfc-users-actions-col {
+  text-align: right;
+  white-space: nowrap;
+}
+.bfc-user-row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.bfc-user-role {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #eef3fb;
+  color: #204383;
+  flex-shrink: 0;
+}
+.bfc-user-role.is-admin {
+  background: #204383;
+  color: #fff;
+}
+.bfc-users-empty {
+  background: #ffffffd9;
+  border-radius: 14px;
+  padding: 2rem;
+  text-align: center;
+  color: #6b7280;
+  font-weight: 600;
+}
+.bfc-users-table .btn-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

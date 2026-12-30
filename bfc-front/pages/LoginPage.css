@@ -145,6 +145,34 @@
   color: #aaa;
 }
 
+.login-password-wrap {
+  position: relative;
+  display: flex;
+}
+
+.login-password-wrap input {
+  flex: 1;
+  padding-right: 2.75rem;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  cursor: pointer;
+  color: #667085;
+  display: flex;
+  align-items: center;
+}
+
+.login-password-toggle:hover {
+  color: #002244;
+}
+
 /* Submit button */
 .login-submit-btn {
   padding: 0.8rem;
@@ -205,6 +233,140 @@
 .login-back-link a:hover {
   color: #00A3A1;
   text-decoration: underline;
+}
+
+/* Step views: 2FA code and setup */
+.login-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-step-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(0, 163, 161, 0.12);
+  color: #00A3A1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.login-step-title {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #002244;
+}
+
+.login-step-text {
+  margin: 0 0 1.25rem 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #555;
+  text-align: center;
+}
+
+.login-step-email {
+  color: #002244;
+  word-break: break-all;
+}
+
+.login-code-input {
+  width: 90%;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d5dbe3;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  color: #002244;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-code-input::placeholder {
+  color: #c3cad4;
+  letter-spacing: 0.5em;
+}
+
+.login-code-input.login-code-input-long {
+  font-size: 1.25rem;
+  letter-spacing: 0.2em;
+}
+
+.login-code-input:focus {
+  border-color: #00A3A1;
+  box-shadow: 0 0 0 3px rgba(0, 163, 161, 0.15);
+  background: #fff;
+}
+
+.login-step-hint {
+  margin: 1rem 0 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.login-back-btn {
+  margin-top: 1.25rem;
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #002244;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.login-back-btn:hover {
+  color: #00A3A1;
+  text-decoration: underline;
+}
+
+.login-qr {
+  width: 210px;
+  height: 210px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.login-backup-codes {
+  margin-top: 1rem;
+  text-align: left;
+  font-size: 0.82rem;
+  color: #333;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  width: 100%;
+}
+
+.login-backup-codes p {
+  margin: 0 0 0.4rem 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.login-backup-codes ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  columns: 2;
+  font-family: ui-monospace, monospace;
 }
 
 /* Responsive */

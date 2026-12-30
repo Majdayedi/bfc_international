@@ -4,13 +4,14 @@ import {
   UserCheck, Briefcase, LogOut, Plus, 
   Trash2, Edit2, Mail, Phone, Globe, X, 
   Upload, ChevronRight, LayoutDashboard,
-  MapPin, Fingerprint, Eye, Search, Filter, ChevronDown,
-  GripVertical, BarChart, Handshake, KeyRound
+  MapPin, Fingerprint, Eye, EyeOff, Search, Filter, ChevronDown,
+  GripVertical, BarChart, Handshake, KeyRound, Bell
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_URL } from '../utils/constants';
 import { getClientLogo, PROJECTS } from './OurProjectsPage';
 import { AdminCertificationsTab } from '../components/AdminCertificationsTab';
+import { AdminUsersTab } from '../components/AdminUsersTab';
 import { ContentLangBar, ContentLang } from '../components/ContentLangBar';
 import { COUNTRIES_WITH_FLAGS } from '../utils/countriesWithFlags';
 import './AdminDashboard.css';
@@ -113,7 +114,7 @@ export interface Representative {
   fallbackCountries: string[];
 }
 
-type Tab = 'overview' | 'certif' | 'articles' | 'history' | 'team members' | 'Services' | 'Representatives' | 'projects';
+type Tab = 'overview' | 'certif' | 'articles' | 'history' | 'team members' | 'Services' | 'Representatives' | 'projects' | 'users';
 
 type RoleType = 'CEO' | 'MANAGING_PARTNER' | 'PARTNER' | 'COUNTRY_MANAGER' | 'ASSOCIATE' | 'CONSULTANT' | 'AUDITING_ACCOUNTANT';
 
@@ -161,6 +162,27 @@ const getUploadUrl = (url: string | null | undefined): string => {
   return url;
 };
 
+// Text for one activity notification item.
+const activityMessage = (a: any): string => {
+  const verb = a.action === 'CREATED' ? 'added' : a.action === 'DELETED' ? 'deleted' : 'updated';
+  const section = a.section || 'item';
+  const target = a.itemLabel ? `the ${section} \u201c${a.itemLabel}\u201d` : `a ${section}`;
+  return `${a.userName || 'Someone'} ${verb} ${target}`;
+};
+
+// Short relative time for notifications (falls back to a date after 24 h).
+const notifTime = (iso: string): string => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return date.toLocaleDateString();
+};
+
 // Render a flag image
 const FlagImg = ({ src, alt, title, small, className }: { src: string; alt?: string; title?: string; small?: boolean; className?: string }) => {
   const resolvedSrc = getUploadUrl(src);
@@ -192,6 +214,12 @@ export const AdminDashboard: React.FC = () => {
   const urlTab = searchParams.get('tab') as Tab;
   
   const [activeTab, setActiveTabState] = useState<Tab>(urlTab || 'overview');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [currentUserEmail, setCurrentUserEmail] = useState('');
+  const [activityItems, setActivityItems] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isStatsExpanded, setIsStatsExpanded] = useState(false);
   const [statsTab, setStatsTab] = useState<'enrollment' | 'contact'>('enrollment');
 
@@ -449,8 +477,15 @@ export const AdminDashboard: React.FC = () => {
   const [credsSaving, setCredsSaving] = useState(false);
   const [credsError, setCredsError] = useState('');
   const [credsSuccess, setCredsSuccess] = useState('');
+  const [credsConfirmNeeded, setCredsConfirmNeeded] = useState(false);
+  const [credsCode, setCredsCode] = useState('');
+  const [credsResending, setCredsResending] = useState(false);
+  const [credsConfirmEmail, setCredsConfirmEmail] = useState('');
   const [credsForm, setCredsForm] = useState({
     name: '', email: '', currentPassword: '', newPassword: '', confirmPassword: ''
+  });
+  const [showCredsPasswords, setShowCredsPasswords] = useState({
+    current: false, new: false, confirm: false
   });
 
   const openCredentials = async () => {
@@ -468,6 +503,11 @@ export const AdminDashboard: React.FC = () => {
     });
     setCredsError('');
     setCredsSuccess('');
+    setCredsConfirmNeeded(false);
+    setCredsCode('');
+    setCredsConfirmEmail('');
+    setCredsResending(false);
+    setShowCredsPasswords({ current: false, new: false, confirm: false });
     setIsCredsOpen(true);
   };
 
@@ -506,6 +546,16 @@ export const AdminDashboard: React.FC = () => {
         setCredsError(data.message || 'Could not update credentials');
         return;
       }
+      // A new password needs the code we just emailed; it is not applied yet.
+      // Show the code step on its own view.
+      if (data && data.passwordChangePending) {
+        setCredsConfirmEmail(data.email || credsForm.email);
+        setCredsConfirmNeeded(true);
+        setCredsCode('');
+        setCredsError('');
+        setCredsSuccess('');
+        return;
+      }
       // cookie is set by the server; nothing to store locally
       setCredsSuccess('Credentials updated successfully');
       setTimeout(() => {
@@ -514,6 +564,54 @@ export const AdminDashboard: React.FC = () => {
         setCredsForm(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       }, 1200);
     } catch (err) {
+      setCredsError('Network error — please try again');
+    } finally {
+      setCredsSaving(false);
+    }
+  };
+
+  const handleResendPasswordCode = async () => {
+    setCredsError('');
+    setCredsSuccess('');
+    setCredsResending(true);
+    try {
+      const res = await fetch(`${API_URL}/api/users/me/password/resend`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await res.json().catch(() => ({} as any));
+      if (!res.ok) {
+        setCredsError(data.message || 'Could not resend the code');
+        return;
+      }
+      setCredsCode('');
+      setCredsSuccess(data.message || 'A new code was sent to your email');
+    } catch {
+      setCredsError('Network error — please try again');
+    } finally {
+      setCredsResending(false);
+    }
+  };
+
+  const handleConfirmPasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredsError('');
+    setCredsSaving(true);
+    try {
+      const res = await fetch(`${API_URL}/api/users/me/password/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ code: credsCode.trim() })
+      });
+      const data = await res.json().catch(() => ({} as any));
+      if (!res.ok) {
+        setCredsError(data.message || 'Could not confirm the password change');
+        return;
+      }
+      setCredsSuccess('Password changed. Please log in again.');
+      setTimeout(() => navigate('/login', { replace: true }), 1200);
+    } catch {
       setCredsError('Network error — please try again');
     } finally {
       setCredsSaving(false);
@@ -737,6 +835,40 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const fetchActivity = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/activity`, { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({} as any));
+      setActivityItems(Array.isArray(data.items) ? data.items : []);
+      setUnreadCount(typeof data.unreadCount === 'number' ? data.unreadCount : 0);
+    } catch { /* keep the last known list */ }
+  };
+
+  const handleToggleNotif = async () => {
+    if (isNotifOpen) {
+      setIsNotifOpen(false);
+      return;
+    }
+    setIsNotifOpen(true);
+    try {
+      await fetch(`${API_URL}/api/activity/mark-read`, { method: 'POST', credentials: 'include' });
+    } catch { /* ignore */ }
+    fetchActivity();
+  };
+
+  useEffect(() => {
+    if (!authChecked || isAdmin || activeTab !== 'users') return;
+    setActiveTabState('overview');
+    setSearchParams({});
+  }, [authChecked, isAdmin, activeTab]);
+
+  useEffect(() => {
+    fetchActivity();
+    const id = window.setInterval(fetchActivity, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
   useEffect(() => {
     (async () => {
       try {
@@ -745,9 +877,14 @@ export const AdminDashboard: React.FC = () => {
           navigate('/login', { replace: true });
           return;
         }
+        const me = await res.json().catch(() => ({} as any));
+        setIsAdmin(me.role === 'ADMIN');
+        setCurrentUserEmail(me.email || '');
       } catch {
         navigate('/login', { replace: true });
         return;
+      } finally {
+        setAuthChecked(true);
       }
       fetchMembers();
       fetchArticles();
@@ -1723,7 +1860,7 @@ export const AdminDashboard: React.FC = () => {
     setServiceFormBoxes(updated);
   };
 
-  const menuCards: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  const menuCardsAll: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'certif', label: 'COURSES', icon: <Award size={28} /> },
     { id: 'articles', label: 'ARTICLES', icon: <FileText size={28} /> },
     { id: 'history', label: 'HISTORY', icon: <History size={28} /> },
@@ -1731,7 +1868,10 @@ export const AdminDashboard: React.FC = () => {
     { id: 'Services', label: 'SERVICES', icon: <MessageSquare size={28} /> },
     { id: 'Representatives', label: 'REPRESENTATIVES', icon: <Globe size={28} /> },
     { id: 'projects', label: 'PROJECTS', icon: <Briefcase size={28} /> },
+    { id: 'users', label: 'USERS', icon: <UserCheck size={28} /> },
   ];
+  // Only admins can manage users.
+  const menuCards = isAdmin ? menuCardsAll : menuCardsAll.filter(c => c.id !== 'users');
 
   // Unique categories for dropdowns
   const uniqueTeamRoles = ['All', ...Array.from(new Set(teamMembers.map(m => m.role).filter(Boolean)))];
@@ -1761,6 +1901,38 @@ export const AdminDashboard: React.FC = () => {
         <div className="bfc-admin-bg-gradient"></div>
       </div>
 
+      {/* Floating Notification Bell */}
+      <button className="bfc-admin-bell-float" title="Notifications" onClick={handleToggleNotif}>
+        <Bell size={20} />
+        {unreadCount > 0 && (
+          <span className="bfc-admin-bell-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+        )}
+      </button>
+
+      {isNotifOpen && (
+        <div className="bfc-notif-panel">
+          <div className="bfc-notif-head">
+            <span>Activity</span>
+            <button className="btn-icon" title="Close" onClick={() => setIsNotifOpen(false)}><X size={14} /></button>
+          </div>
+          {activityItems.length === 0 ? (
+            <div className="bfc-notif-empty">No activity yet.</div>
+          ) : (
+            <ul className="bfc-notif-list">
+              {activityItems.map((a) => (
+                <li key={a.id} className={`bfc-notif-item ${a.own ? 'is-own' : ''}`}>
+                  <span className="bfc-notif-dot" />
+                  <div>
+                    <p className="bfc-notif-text">{activityMessage(a)}</p>
+                    <span className="bfc-notif-time">{notifTime(a.createdAt)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {/* Floating Credentials Button */}
       <button className="bfc-admin-creds-float" title="Update credentials" onClick={openCredentials}>
         <KeyRound size={20} />
@@ -1769,7 +1941,64 @@ export const AdminDashboard: React.FC = () => {
       {/* Update Credentials Modal */}
       {isCredsOpen && (
         <div className="bfc-modal-overlay" onClick={() => { if (!credsSaving) setIsCredsOpen(false); }}>
-          <div className="bfc-modal-card" style={{ maxWidth: '520px', padding: '2rem' }} onClick={e => e.stopPropagation()}>
+          <div className="bfc-modal-card" style={{ maxWidth: '520px', padding: '2rem', borderRadius: '18px', borderTop: 'none' }} onClick={e => e.stopPropagation()}>
+            {credsConfirmNeeded ? (
+              <div className="bfc-confirm-step">
+                <div className="bfc-confirm-icon">
+                  <Mail size={24} />
+                </div>
+                <h3 className="bfc-confirm-title">Confirm password change</h3>
+                <p className="bfc-confirm-text">
+                  We sent a 6-digit code to <strong>{credsConfirmEmail}</strong>.
+                  Enter it to finish changing your password.
+                </p>
+
+                {credsError && <div className="bfc-creds-alert bfc-creds-alert--error">{credsError}</div>}
+                {credsSuccess && <div className="bfc-creds-alert bfc-creds-alert--success">{credsSuccess}</div>}
+
+                <form onSubmit={handleConfirmPasswordChange}>
+                  <input
+                    className="bfc-code-input"
+                    required
+                    autoFocus
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder="••••••"
+                    aria-label="6-digit confirmation code"
+                    value={credsCode}
+                    onChange={e => setCredsCode(e.target.value.replace(/[^0-9]/g, ''))}
+                  />
+                  <button
+                    type="button"
+                    className="bfc-link-btn"
+                    disabled={credsSaving || credsResending}
+                    onClick={handleResendPasswordCode}
+                  >
+                    {credsResending ? 'Sending…' : 'Resend code'}
+                  </button>
+                  <div className="bfc-id-footer" style={{ marginTop: '1.25rem' }}>
+                    <button
+                      type="button"
+                      className="bfc-btn-outline"
+                      disabled={credsSaving}
+                      onClick={() => {
+                        setCredsConfirmNeeded(false);
+                        setCredsCode('');
+                        setCredsError('');
+                        setCredsSuccess('');
+                      }}
+                    >
+                      Back
+                    </button>
+                    <button type="submit" className="bfc-btn-navy" disabled={credsSaving || credsCode.length !== 6}>
+                      {credsSaving ? 'Checking…' : 'Confirm password change'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ) : (
+            <>
             <h3 style={{ margin: '0 0 0.35rem 0', color: '#204383', fontSize: '1.2rem', fontWeight: 800 }}>
               Update credentials
             </h3>
@@ -1801,32 +2030,65 @@ export const AdminDashboard: React.FC = () => {
                 </div>
                 <div className="bfc-field" style={{ gridColumn: '1 / -1' }}>
                   <label>Current password *</label>
-                  <input
-                    required
-                    type="password"
-                    autoComplete="current-password"
-                    value={credsForm.currentPassword}
-                    onChange={e => setCredsForm({ ...credsForm, currentPassword: e.target.value })}
-                  />
+                  <div className="bfc-password-wrap">
+                    <input
+                      required
+                      type={showCredsPasswords.current ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={credsForm.currentPassword}
+                      onChange={e => setCredsForm({ ...credsForm, currentPassword: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="bfc-password-toggle"
+                      onClick={() => setShowCredsPasswords(p => ({ ...p, current: !p.current }))}
+                      aria-label={showCredsPasswords.current ? 'Hide password' : 'Show password'}
+                      title={showCredsPasswords.current ? 'Hide password' : 'Show password'}
+                    >
+                      {showCredsPasswords.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
                 <div className="bfc-field">
                   <label>New password</label>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="Leave blank to keep current"
-                    value={credsForm.newPassword}
-                    onChange={e => setCredsForm({ ...credsForm, newPassword: e.target.value })}
-                  />
+                  <div className="bfc-password-wrap">
+                    <input
+                      type={showCredsPasswords.new ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Leave blank to keep current"
+                      value={credsForm.newPassword}
+                      onChange={e => setCredsForm({ ...credsForm, newPassword: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="bfc-password-toggle"
+                      onClick={() => setShowCredsPasswords(p => ({ ...p, new: !p.new }))}
+                      aria-label={showCredsPasswords.new ? 'Hide password' : 'Show password'}
+                      title={showCredsPasswords.new ? 'Hide password' : 'Show password'}
+                    >
+                      {showCredsPasswords.new ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
                 <div className="bfc-field">
                   <label>Confirm new password</label>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    value={credsForm.confirmPassword}
-                    onChange={e => setCredsForm({ ...credsForm, confirmPassword: e.target.value })}
-                  />
+                  <div className="bfc-password-wrap">
+                    <input
+                      type={showCredsPasswords.confirm ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={credsForm.confirmPassword}
+                      onChange={e => setCredsForm({ ...credsForm, confirmPassword: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="bfc-password-toggle"
+                      onClick={() => setShowCredsPasswords(p => ({ ...p, confirm: !p.confirm }))}
+                      aria-label={showCredsPasswords.confirm ? 'Hide password' : 'Show password'}
+                      title={showCredsPasswords.confirm ? 'Hide password' : 'Show password'}
+                    >
+                      {showCredsPasswords.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="bfc-id-footer" style={{ marginTop: '1.5rem' }}>
@@ -1838,6 +2100,8 @@ export const AdminDashboard: React.FC = () => {
                 </button>
               </div>
             </form>
+            </>
+            )}
           </div>
         </div>
       )}
@@ -2972,6 +3236,7 @@ export const AdminDashboard: React.FC = () => {
                       </button>
                     )}
                    
+                    {activeTab !== 'users' && (
                     <button
                       className="bfc-btn-mint"
                       onClick={() => {
@@ -3025,6 +3290,7 @@ export const AdminDashboard: React.FC = () => {
                     >
                       <Plus size={18} /> ADD NEW
                     </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -3957,6 +4223,10 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               )}
 
+              {activeTab === 'users' && isAdmin && (
+                <AdminUsersTab currentUserEmail={currentUserEmail} onChanged={fetchActivity} />
+              )}
+
             </section>
           </div>
         )}
@@ -4447,7 +4717,7 @@ export const AdminDashboard: React.FC = () => {
                                                     <FileDown size={14} />
                         </button>
                         </>
-                      )}
+                      )}
                     </div>
                   </div>
 

@@ -19,6 +19,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RateLimitFilter implements Filter {
 
     private static final int MAX_REQUESTS_PER_MINUTE = 4;
+    // Login needs more tries (password step + code step + resend).
+    private static final int LOGIN_REQUESTS_PER_MINUTE = 10;
     private static final long WINDOW_MS = 60_000;
 
     private final ConcurrentHashMap<String, RequestCounter> counters = new ConcurrentHashMap<>();
@@ -45,9 +47,13 @@ public class RateLimitFilter implements Filter {
             return existing;
         });
 
+        int limit = "/api/auth/login".equals(httpRequest.getRequestURI())
+                ? LOGIN_REQUESTS_PER_MINUTE
+                : MAX_REQUESTS_PER_MINUTE;
+
         synchronized (counter) {
             counter.count++;
-            if (counter.count > MAX_REQUESTS_PER_MINUTE) {
+            if (counter.count > limit) {
                 httpResponse.setStatus(429);
                 httpResponse.setHeader("Retry-After", "60");
                 httpResponse.setContentType("application/json");
@@ -69,6 +75,12 @@ public class RateLimitFilter implements Filter {
             return true;
         }
         if (uri.equals("/api/contact/submit") || uri.equals("/api/enrollments/submit")) {
+            return true;
+        }
+        // Password recovery and TOTP setup are also rate limited.
+        if (uri.equals("/api/auth/forgot-password")
+                || uri.equals("/api/auth/reset-password")
+                || uri.equals("/api/auth/totp/setup")) {
             return true;
         }
         return false;

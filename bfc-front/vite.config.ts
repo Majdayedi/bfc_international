@@ -12,63 +12,23 @@ export default defineConfig(({ mode }) => {
           '/api': {
             target: 'http://localhost:8085',
             changeOrigin: true,
+            configure: (proxy) => {
+              // The browser sends Origin: http://localhost:3001 even on same-origin
+              // POSTs. The backend CORS check rejects that origin, so strip it
+              // for proxied dev requests. CSRF (X-XSRF-TOKEN) is still enforced.
+              proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
+            },
           },
           '/uploads': {
             target: 'http://localhost:8085',
             changeOrigin: true,
+            configure: (proxy) => {
+              proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
+            },
           },
-          '/articles': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/services': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/course': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/who-we-are': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/representatives': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/enroll': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/standard-training': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/bfc-academy': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/login': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/admin': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/compliance-composer': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/article-builder': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
-          '/project-builder': {
-            target: 'http://localhost:8085',
-            changeOrigin: true,
-          },
+          // Page routes (login, admin, articles, services, ...) are NOT proxied
+          // in dev. The backend returns the built dist/index.html for them, and
+          // the dev server does not serve built /assets files (404).
           '/sitemap.xml': {
             target: 'http://localhost:8085',
             changeOrigin: true,
@@ -83,7 +43,9 @@ export default defineConfig(({ mode }) => {
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL ?? 'http://localhost:8085')
+        // In dev, keep API calls relative so they go through the Vite proxy
+        // (same origin, no CORS). In production, VITE_API_URL is set at build time.
+        'process.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL ?? '')
       },
       resolve: {
         alias: {

@@ -34,6 +34,8 @@ const ComplianceComposer = lazy(() => import('./pages/ComplianceComposer').then(
 const ArticleBuilder = lazy(() => import('./pages/ArticleBuilder').then((m) => ({ default: m.ArticleBuilder })));
 const ProjectBuilder = lazy(() => import('./pages/ProjectBuilder').then((m) => ({ default: m.ProjectBuilder })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.default })));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.default })));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((m) => ({ default: m.default })));
 const NotFound = lazy(() => import('./src/components/NotFound').then((m) => ({ default: m.default })));
 
 const App: React.FC = () => {
@@ -176,6 +178,8 @@ const App: React.FC = () => {
           }
         />
         <Route path="/login" element={<ErrorBoundary><LoginPage /></ErrorBoundary>} />
+        <Route path="/forgot-password" element={<ErrorBoundary><ForgotPasswordPage /></ErrorBoundary>} />
+        <Route path="/reset-password" element={<ErrorBoundary><ResetPasswordPage /></ErrorBoundary>} />
         <Route path="/admin" element={<ErrorBoundary><AdminDashboard /></ErrorBoundary>} />
         <Route path="/compliance-composer" element={<ErrorBoundary><ComplianceComposer /></ErrorBoundary>} />
         <Route path="/article-builder" element={<ErrorBoundary><ArticleBuilder /></ErrorBoundary>} />

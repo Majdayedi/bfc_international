@@ -1,5 +1,7 @@
 package bfc.bfc.config;
 
+import bfc.bfc.entities.User;
+import bfc.bfc.entities.UserRole;
 import bfc.bfc.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -7,12 +9,14 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -54,10 +58,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String email = jwtService.extractEmail(token);
             var userOpt = userRepository.findByEmail(email);
             if (userOpt.isPresent()) {
-                var user = userOpt.get();
-                var authToken = new UsernamePasswordAuthenticationToken(
-                        user, null, java.util.Collections.emptyList()
-                );
+                User user = userOpt.get();
+                // Token version must match the user (bumped on password reset).
+                try {
+                    if (jwtService.extractTokenVersion(token) != user.getTokenVersion()) {
+                        userOpt = java.util.Optional.empty();
+                    }
+                } catch (Exception ignored) {
+                    userOpt = java.util.Optional.empty();
+                }
+            }
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                UserRole role = user.getRole() != null ? user.getRole() : UserRole.USER;
+                var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+                var authToken = new UsernamePasswordAuthenticationToken(user, null, authorities);
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }

@@ -30,6 +30,7 @@ public class JwtService {
                 .subject(user.getEmail())
                 .claim("name", user.getName())
                 .claim("id", user.getId())
+                .claim("tv", user.getTokenVersion())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(signingKey)
@@ -43,6 +44,15 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public long extractTokenVersion(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("tv", Long.class);
     }
 
     public boolean isTokenValid(String token) {

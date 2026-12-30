@@ -16,4 +16,7 @@ public class LoginRequest {
 
     @NotBlank(message = "Password is required")
     private String password;
+
+    // Optional 6-digit TOTP code for logins of accounts with 2FA enabled.
+    private String totpCode;
 }
