@@ -54,15 +54,13 @@ public class UserController {
             return ResponseEntity.status(401).body(Map.of("message", "Authentication required"));
         }
         try {
-            LoginResponse loginResponse = userService.updateProfile(user, request);
+            // Profile save and code email are one transaction: if the mail fails,
+            // the user row is not changed.
+            LoginResponse loginResponse = userService.updateCredentials(user, request);
 
             // A new password needs an email confirmation code before it is applied.
-            boolean passwordChangePending = false;
             String newPassword = request.getNewPassword();
-            if (newPassword != null && !newPassword.trim().isEmpty()) {
-                passwordChangeService.requestChange(user.getId(), newPassword);
-                passwordChangePending = true;
-            }
+            boolean passwordChangePending = newPassword != null && !newPassword.trim().isEmpty();
 
             // Refresh cookie with new token (email may have changed)
             String token = loginResponse.getToken();

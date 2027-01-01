@@ -20,6 +20,11 @@ public class MailService {
     @Value("${app.mail.enabled:false}")
     private boolean mailEnabled;
 
+    // Sender address. Gmail SMTP rejects a message with no From header or a From
+    // that is not the logged-in account, so always set it from the username.
+    @Value("${spring.mail.username:}")
+    private String mailUsername;
+
     public MailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
@@ -37,6 +42,7 @@ public class MailService {
         }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            setFrom(message);
             message.setTo(to);
             message.setSubject("BFC password reset");
             message.setText("Go to " + link + " to choose a new password. The link expires in 30 minutes.");
@@ -44,7 +50,7 @@ public class MailService {
             log.info("Password reset email sent to {}", to);
             return true;
         } catch (Exception e) {
-            log.error("Could not send reset email to {}: {}. Reset link: {}", to, e.getMessage(), link);
+            log.error("Could not send reset email to {}. Reset link: {}", to, link, e);
             return false;
         }
     }
@@ -57,6 +63,7 @@ public class MailService {
         }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            setFrom(message);
             message.setTo(to);
             message.setSubject("BFC password change code");
             message.setText("Your password change code is " + code + ". It expires in 15 minutes. "
@@ -65,8 +72,14 @@ public class MailService {
             log.info("Password change code sent to {}", to);
             return true;
         } catch (Exception e) {
-            log.error("Could not send password change code to {}: {}", to, e.getMessage());
+            log.error("Could not send password change code to {}", to, e);
             return false;
+        }
+    }
+
+    private void setFrom(SimpleMailMessage message) {
+        if (mailUsername != null && !mailUsername.isBlank()) {
+            message.setFrom(mailUsername.trim());
         }
     }
 }

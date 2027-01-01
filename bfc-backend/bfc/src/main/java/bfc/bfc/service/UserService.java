@@ -12,6 +12,7 @@ import bfc.bfc.entities.UserRole;
 import bfc.bfc.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,13 +25,33 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final PasswordChangeService passwordChangeService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       PasswordChangeService passwordChangeService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.passwordChangeService = passwordChangeService;
+    }
+
+    /**
+     * Save the profile change and, when a new password is given, send the
+     * confirmation code. One transaction: if the code cannot be emailed,
+     * nothing is saved (name and email stay as they were).
+     */
+    @Transactional
+    public LoginResponse updateCredentials(User user, UpdateProfileRequest request) {
+        LoginResponse loginResponse = updateProfile(user, request);
+
+        // A new password needs an email confirmation code before it is applied.
+        String newPassword = request.getNewPassword();
+        if (newPassword != null && !newPassword.trim().isEmpty()) {
+            passwordChangeService.requestChange(user.getId(), newPassword);
+        }
+        return loginResponse;
     }
 
     public User authenticate(String email, String password) {
@@ -94,6 +115,7 @@ public class UserService {
         user.setEmail(newEmail);
 
         User saved = userRepository.save(user);
+        // (called inside updateCredentials so a failed code email rolls this back)
 
         // Token carries the email as its subject: issue a fresh one so the
         // current session keeps working after an email change.
